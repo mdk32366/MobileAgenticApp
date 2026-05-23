@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  agent:
+    build: .
+    container_name: personal_ai_agent
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    volumes:
+      # Persist SQLite database and settings across container restarts
+      - agent_data:/app/data
+    environment:
+      # ── Required ──────────────────────────────────────────────────────────
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+
+      # ── Optional — can also be set in the app's Settings page ─────────────
+      - ALPACA_API_KEY=${ALPACA_API_KEY:-}
+      - ALPACA_SECRET_KEY=${ALPACA_SECRET_KEY:-}
+      - ALPACA_PAPER=${ALPACA_PAPER:-true}
+      - AMADEUS_CLIENT_ID=${AMADEUS_CLIENT_ID:-}
+      - AMADEUS_CLIENT_SECRET=${AMADEUS_CLIENT_SECRET:-}
+      - GOOGLE_CREDENTIALS_JSON=${GOOGLE_CREDENTIALS_JSON:-}
+      - GMAIL_RECIPIENT=${GMAIL_RECIPIENT:-}
+      - USER_NAME=${USER_NAME:-}
+      - CONFIRM_THRESHOLD=${CONFIRM_THRESHOLD:-50}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  agent_data:
+    driver: local
